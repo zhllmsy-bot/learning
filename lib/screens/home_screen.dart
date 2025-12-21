@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../widgets/article_card.dart';
+import '../controllers/article_controller.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // 初始化控制器
+    final articleController = Get.put(ArticleController());
+    
+    // 加载文章数据
+    articleController.loadArticles();
+    articleController.loadPendingReviewArticles();
+
+    return Obx(() {
+      return RefreshIndicator(
+        onRefresh: () async {
+          await articleController.loadArticles();
+          await articleController.loadPendingReviewArticles();
+        },
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 待复习提醒
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Card(
+                  elevation: 4.0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '待复习提醒',
+                              style: TextStyle(
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 4.0),
+                            Text(
+                              '根据艾宾浩斯记忆曲线，及时复习效果更好',
+                              style: TextStyle(
+                                fontSize: 14.0,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          decoration: BoxDecoration(
+                            color: Colors.deepPurple,
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          child: Text(
+                            '${articleController.pendingReviewCount.value} 篇',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 推荐学习
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: const Text(
+                  '推荐学习',
+                  style: TextStyle(
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              // 文章列表
+              for (final article in articleController.articles.take(5)) ...[
+                ArticleCard(
+                  article: article,
+                  status: articleController.statusMap[article.id],
+                  onMarkAsMemorized: () => articleController.markAsMemorized(article),
+                  onMarkAsReviewed: () => articleController.markAsReviewed(article),
+                ),
+              ],
+
+              // 查看更多按钮
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // 跳转到分类页面
+                      // Get.toNamed('/category');
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 12.0),
+                    ),
+                    child: const Text('查看更多'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}

@@ -1,0 +1,295 @@
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
+import '../models/article.dart';
+import '../models/learning_status.dart';
+
+class DatabaseHelper {
+  static const _databaseName = 'learning_app.db';
+  static const _databaseVersion = 1;
+
+  // 单例模式
+  DatabaseHelper._privateConstructor();
+  static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
+
+  static Database? _database;
+
+  // 获取数据库实例
+  Future<Database> get database async {
+    if (_database != null) return _database!;
+    _database = await _initDatabase();
+    return _database!;
+  }
+
+  // 初始化数据库
+  Future<Database> _initDatabase() async {
+    final documentsDirectory = await getDatabasesPath();
+    final path = join(documentsDirectory, _databaseName);
+    return await openDatabase(
+      path,
+      version: _databaseVersion,
+      onCreate: _onCreate,
+    );
+  }
+
+  // 创建数据库表
+  Future<void> _onCreate(Database db, int version) async {
+    // 创建articles表
+    await db.execute('''
+      CREATE TABLE articles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        author TEXT NOT NULL,
+        type INTEGER NOT NULL,
+        difficulty INTEGER NOT NULL,
+        age_group INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+
+    // 创建learning_status表
+    await db.execute('''
+      CREATE TABLE learning_status (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        article_id INTEGER NOT NULL,
+        state INTEGER NOT NULL,
+        is_memorized INTEGER NOT NULL,
+        review_count INTEGER NOT NULL,
+        last_study_time INTEGER NOT NULL,
+        next_review_time INTEGER NOT NULL,
+        mastery_level REAL NOT NULL,
+        FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE
+      )
+    ''');
+  }
+
+  // ========== Article 相关操作 ==========
+
+  // 插入文章
+  Future<int> insertArticle(Article article) async {
+    final db = await database;
+    return await db.insert('articles', article.toMap());
+  }
+
+  // 批量插入文章
+  Future<void> batchInsertArticles(List<Article> articles) async {
+    final db = await database;
+    final batch = db.batch();
+    for (final article in articles) {
+      batch.insert('articles', article.toMap());
+    }
+    await batch.commit(noResult: true);
+  }
+
+  // 获取所有文章
+  Future<List<Article>> getAllArticles() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('articles');
+    return List.generate(maps.length, (i) => Article.fromMap(maps[i]));
+  }
+
+  // 根据ID获取文章
+  Future<Article?> getArticleById(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'articles',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (maps.isNotEmpty) {
+      return Article.fromMap(maps.first);
+    }
+    return null;
+  }
+
+  // 根据条件获取文章
+  Future<List<Article>> getArticlesByCondition({
+    LearningState? state,
+    int? difficulty,
+    AgeGroup? ageGroup,
+    ArticleType? type,
+  }) async {
+    final db = await database;
+    final whereClauses = <String>[];
+    final whereArgs = <dynamic>[];
+
+    if (state != null) {
+      whereClauses.add('state = ?');
+      whereArgs.add(state.index);
+    }
+
+    if (difficulty != null) {
+      whereClauses.add('difficulty = ?');
+      whereArgs.add(difficulty);
+    }
+
+    if (ageGroup != null) {
+      whereClauses.add('age_group = ?');
+      whereArgs.add(ageGroup.index);
+    }
+
+    if (type != null) {
+      whereClauses.add('type = ?');
+      whereArgs.add(type.index);
+    }
+
+    final whereClause = whereClauses.isNotEmpty ? whereClauses.join(' AND ') : null;
+
+    final List<Map<String, dynamic>> maps = await db.query(
+      'articles',
+      where: whereClause,
+      whereArgs: whereArgs,
+    );
+
+    return List.generate(maps.length, (i) => Article.fromMap(maps[i]));
+  }
+
+  // 更新文章
+  Future<int> updateArticle(Article article) async {
+    final db = await database;
+    return await db.update(
+      'articles',
+      article.toMap(),
+      where: 'id = ?',
+      whereArgs: [article.id],
+    );
+  }
+
+  // 删除文章
+  Future<int> deleteArticle(int id) async {
+    final db = await database;
+    return await db.delete(
+      'articles',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ========== LearningStatus 相关操作 ==========
+
+  // 插入学习状态
+  Future<int> insertLearningStatus(LearningStatus status) async {
+    final db = await database;
+    return await db.insert('learning_status', status.toMap());
+  }
+
+  // 根据文章ID获取学习状态
+  Future<LearningStatus?> getLearningStatusByArticleId(int articleId) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'learning_status',
+      where: 'article_id = ?',
+      whereArgs: [articleId],
+    );
+    if (maps.isNotEmpty) {
+      return LearningStatus.fromMap(maps.first);
+    }
+    return null;
+  }
+
+  // 获取所有学习状态
+  Future<List<LearningStatus>> getAllLearningStatus() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('learning_status');
+    return List.generate(maps.length, (i) => LearningStatus.fromMap(maps[i]));
+  }
+
+  // 获取待复习的学习状态
+  Future<List<LearningStatus>> getPendingReviewStatus(DateTime now) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'learning_status',
+      where: 'next_review_time <= ?',
+      whereArgs: [now.millisecondsSinceEpoch],
+    );
+    return List.generate(maps.length, (i) => LearningStatus.fromMap(maps[i]));
+  }
+
+  // 更新学习状态
+  Future<int> updateLearningStatus(LearningStatus status) async {
+    final db = await database;
+    return await db.update(
+      'learning_status',
+      status.toMap(),
+      where: 'id = ?',
+      whereArgs: [status.id],
+    );
+  }
+
+  // 根据文章ID更新学习状态
+  Future<int> updateLearningStatusByArticleId(LearningStatus status) async {
+    final db = await database;
+    return await db.update(
+      'learning_status',
+      status.toMap(),
+      where: 'article_id = ?',
+      whereArgs: [status.articleId],
+    );
+  }
+
+  // 删除学习状态
+  Future<int> deleteLearningStatus(int id) async {
+    final db = await database;
+    return await db.delete(
+      'learning_status',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // 根据文章ID删除学习状态
+  Future<int> deleteLearningStatusByArticleId(int articleId) async {
+    final db = await database;
+    return await db.delete(
+      'learning_status',
+      where: 'article_id = ?',
+      whereArgs: [articleId],
+    );
+  }
+
+  // ========== 组合查询 ==========
+
+  // 获取文章及其学习状态
+  Future<List<Map<String, dynamic>>> getArticlesWithStatus() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT a.*, ls.*
+      FROM articles a
+      LEFT JOIN learning_status ls ON a.id = ls.article_id
+    ''');
+  }
+
+  // 获取待复习的文章
+  Future<List<Map<String, dynamic>>> getPendingReviewArticles(DateTime now) async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT a.*, ls.*
+      FROM articles a
+      JOIN learning_status ls ON a.id = ls.article_id
+      WHERE ls.next_review_time <= ?
+      ORDER BY ls.next_review_time ASC
+    ''', [now.millisecondsSinceEpoch]);
+  }
+
+  // 获取已学习的文章
+  Future<List<Map<String, dynamic>>> getCompletedArticles() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT a.*, ls.*
+      FROM articles a
+      JOIN learning_status ls ON a.id = ls.article_id
+      WHERE ls.state = ?
+    ''', [LearningState.completed.index]);
+  }
+
+  // 获取未学习的文章
+  Future<List<Map<String, dynamic>>> getNotStartedArticles() async {
+    final db = await database;
+    return await db.rawQuery('''
+      SELECT a.*, ls.*
+      FROM articles a
+      LEFT JOIN learning_status ls ON a.id = ls.article_id
+      WHERE ls.state IS NULL OR ls.state = ?
+    ''', [LearningState.notStarted.index]);
+  }
+}

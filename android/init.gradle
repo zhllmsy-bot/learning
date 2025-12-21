@@ -1,0 +1,32 @@
+// 使用国内镜像源加速Gradle下载
+allprojects {
+    repositories {
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/groups/public/'
+        }
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/repositories/google/'
+        }
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/repositories/jcenter/'
+        }
+        maven {
+            url 'https://maven.aliyun.com/nexus/content/repositories/gradle-plugin/'
+        }
+        google()
+        mavenCentral()
+    }
+}
+
+// 配置Flutter插件仓库
+pluginManagement {
+    repositories {
+        maven {
+            url 'https://mirrors.aliyun.com/maven/'
+        }
+        maven {
+            url 'https://mirrors.tuna.tsinghua.edu.cn/gradle-plugin/'
+        }
+        gradlePluginPortal()
+    }
+}

@@ -17,6 +17,17 @@ pluginManagement {
     }
 }
 
+dependencyResolutionManagement {
+    // 将 FAIL_ON_PROJECT_REPOS 改为 PREFER_SETTINGS
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS) 
+    repositories {
+        google()
+        mavenCentral()
+
+        maven { url = uri("https://storage.flutter-io.cn/download.flutter.io") }
+    }
+}
+
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "8.11.1" apply false

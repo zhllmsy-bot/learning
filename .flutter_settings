@@ -1,0 +1,5 @@
+{
+  "enable-cors": false,
+  "enable-mirror": true,
+  "mirror-url": "https://mirrors.tuna.tsinghua.edu.cn/flutter"
+}

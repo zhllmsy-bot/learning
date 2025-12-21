@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "title": "静夜思",
+    "content": "床前明月光，疑是地上霜。举头望明月，低头思故乡。",
+    "author": "李白",
+    "type": "poem",
+    "difficulty": 1,
+    "age_group": "primary"
+  },
+  {
+    "id": 2,
+    "title": "春夜喜雨",
+    "content": "好雨知时节，当春乃发生。随风潜入夜，润物细无声。",
+    "author": "杜甫",
+    "type": "poem",
+    "difficulty": 2,
+    "age_group": "primary"
+  },
+  {
+    "id": 3,
+    "title": "匆匆",
+    "content": "燕子去了，有再来的时候；杨柳枯了，有再青的时候；桃花谢了，有再开的时候。但是，聪明的，你告诉我，我们的日子为什么一去不复返呢？",
+    "author": "朱自清",
+    "type": "prose",
+    "difficulty": 3,
+    "age_group": "junior"
+  },
+  {
+    "id": 4,
+    "title": "背影",
+    "content": "我与父亲不相见已二年余了，我最不能忘记的是他的背影。",
+    "author": "朱自清",
+    "type": "prose",
+    "difficulty": 3,
+    "age_group": "junior"
+  },
+  {
+    "id": 5,
+    "title": "从百草园到三味书屋",
+    "content": "我家的后面有一个很大的园，相传叫作百草园。现在是早已并屋子一起卖给朱文公的子孙了，连那最末次的相见也已经隔了七八年，其中似乎确凿只有一些野草；但那时却是我的乐园。",
+    "author": "鲁迅",
+    "type": "prose",
+    "difficulty": 4,
+    "age_group": "junior"
+  }
+]

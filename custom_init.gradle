@@ -1,0 +1,21 @@
+// 自定义Gradle初始化脚本
+// 覆盖全局脚本中的错误配置
+
+// 移除错误的distributionUrl配置
+// 这里使用try-catch块来防止错误
+
+try {
+    // 尝试移除可能存在的错误配置
+    project.gradle.startParameter.metaClass.setProperty("distributionUrl", null)
+} catch (Exception e) {
+    // 如果出现错误，忽略它
+    println("忽略distributionUrl配置错误: " + e.message)
+}
+
+// 确保仓库配置正确
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
