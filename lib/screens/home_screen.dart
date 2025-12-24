@@ -99,38 +99,65 @@ class HomeScreen extends StatelessWidget {
               ),
 
               // 文章列表
-              for (final article in articleController.articles.take(5)) ...[
-                ArticleCard(
-                  article: article,
-                  status: articleController.statusMap[article.id],
-                  onMarkAsMemorized: () =>
-                      articleController.markAsMemorized(article),
-                  onMarkAsReviewed: () =>
-                      articleController.markAsReviewed(article),
-                ),
-              ],
+              if (articleController.recommendedArticles.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 64.0,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 16.0),
+                        Text(
+                          '暂无推荐内容',
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                for (final article
+                    in articleController.recommendedArticles.take(5)) ...[
+                  ArticleCard(
+                    article: article,
+                    status: articleController.statusMap[article.id],
+                    onMarkAsMemorized: () =>
+                        articleController.markAsMemorized(article),
+                    onMarkAsReviewed: () =>
+                        articleController.markAsReviewed(article),
+                  ),
+                ],
 
-              // 查看更多按钮
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Center(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // 跳转到分类页面
-                      // Get.toNamed('/category');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurple,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32.0,
-                        vertical: 12.0,
+                // 查看更多按钮
+                if (articleController.recommendedArticles.length > 5)
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Center(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          // 跳转到分类页面
+                          // Get.toNamed('/category');
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.deepPurple,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32.0,
+                            vertical: 12.0,
+                          ),
+                        ),
+                        child: const Text('查看更多'),
                       ),
                     ),
-                    child: const Text('查看更多'),
                   ),
-                ),
-              ),
+              ],
             ],
           ),
         ),
