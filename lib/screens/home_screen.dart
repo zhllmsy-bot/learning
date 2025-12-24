@@ -10,7 +10,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // 初始化控制器
     final articleController = Get.put(ArticleController());
-    
+
     // 加载文章数据
     articleController.loadArticles();
     articleController.loadPendingReviewArticles();
@@ -38,28 +38,36 @@ class HomeScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '待复习提醒',
-                              style: TextStyle(
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold,
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '待复习提醒',
+                                style: TextStyle(
+                                  fontSize: 18.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                            SizedBox(height: 4.0),
-                            Text(
-                              '根据艾宾浩斯记忆曲线，及时复习效果更好',
-                              style: TextStyle(
-                                fontSize: 14.0,
-                                color: Colors.grey,
+                              SizedBox(height: 4.0),
+                              Text(
+                                '根据艾宾浩斯记忆曲线，及时复习效果更好',
+                                style: TextStyle(
+                                  fontSize: 14.0,
+                                  color: Colors.grey,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 12.0),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0,
+                            vertical: 8.0,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.deepPurple,
                             borderRadius: BorderRadius.circular(20.0),
@@ -80,13 +88,13 @@ class HomeScreen extends StatelessWidget {
 
               // 推荐学习
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
                 child: const Text(
                   '推荐学习',
-                  style: TextStyle(
-                    fontSize: 20.0,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -95,8 +103,10 @@ class HomeScreen extends StatelessWidget {
                 ArticleCard(
                   article: article,
                   status: articleController.statusMap[article.id],
-                  onMarkAsMemorized: () => articleController.markAsMemorized(article),
-                  onMarkAsReviewed: () => articleController.markAsReviewed(article),
+                  onMarkAsMemorized: () =>
+                      articleController.markAsMemorized(article),
+                  onMarkAsReviewed: () =>
+                      articleController.markAsReviewed(article),
                 ),
               ],
 
@@ -112,7 +122,10 @@ class HomeScreen extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 12.0),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0,
+                        vertical: 12.0,
+                      ),
                     ),
                     child: const Text('查看更多'),
                   ),

@@ -73,11 +73,13 @@ class ArticleController extends GetxController {
   
   // 标记为已背诵
   Future<void> markAsMemorized(Article article) async {
-    var status = statusMap[article.id];
+    if (article.id == null) return;
+    
+    var status = statusMap[article.id!];
     
     if (status == null) {
       // 如果没有学习状态，创建一个
-      status = LearningStatus.initial(article.id);
+      status = LearningStatus.initial(article.id!);
       await dbHelper.insertLearningStatus(status);
     }
     
@@ -91,7 +93,7 @@ class ArticleController extends GetxController {
     await dbHelper.updateLearningStatus(newStatus);
     
     // 更新本地状态
-    statusMap[article.id] = newStatus;
+    statusMap[article.id!] = newStatus;
     
     // 更新统计数据
     updateStats();
@@ -102,11 +104,13 @@ class ArticleController extends GetxController {
   
   // 标记为已复习
   Future<void> markAsReviewed(Article article) async {
-    var status = statusMap[article.id];
+    if (article.id == null) return;
+    
+    var status = statusMap[article.id!];
     
     if (status == null) {
       // 如果没有学习状态，创建一个
-      status = LearningStatus.initial(article.id);
+      status = LearningStatus.initial(article.id!);
       await dbHelper.insertLearningStatus(status);
     }
     
@@ -120,7 +124,7 @@ class ArticleController extends GetxController {
     await dbHelper.updateLearningStatus(newStatus);
     
     // 更新本地状态
-    statusMap[article.id] = newStatus;
+    statusMap[article.id!] = newStatus;
     
     // 更新统计数据
     updateStats();

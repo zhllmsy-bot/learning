@@ -1,5 +1,5 @@
 class Article {
-  final int id;
+  final int? id;
   final String title;
   final String content;
   final String author;
@@ -9,7 +9,7 @@ class Article {
   final DateTime createdAt;
 
   Article({
-    required this.id,
+    this.id,
     required this.title,
     required this.content,
     required this.author,
@@ -50,16 +50,16 @@ class Article {
 
 // 文章类型枚举
 enum ArticleType {
-  poem,      // 古诗
-  prose,     // 散文
-  diary,     // 日记
-  novel,     // 小说
+  poem, // 古诗
+  prose, // 散文
+  diary, // 日记
+  novel, // 小说
   biography, // 传记
 }
 
 // 年龄阶段枚举
 enum AgeGroup {
-  primary,   // 小学
-  junior,    // 初中
-  senior,    // 高中
+  primary, // 小学
+  junior, // 初中
+  senior, // 高中
 }

@@ -19,7 +19,47 @@ class ArticleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentStatus = status ?? LearningStatus.initial(article.id);
+    if (article.id == null) {
+      return Card(
+        margin: const EdgeInsets.all(16.0),
+        elevation: 4.0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                article.title,
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 8.0),
+              Text(
+                '作者：${article.author}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.grey[600],
+                    ),
+              ),
+              const SizedBox(height: 16.0),
+              Text(
+                article.content,
+                style: Theme.of(context).textTheme.bodyMedium,
+                maxLines: 8,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 16.0),
+              const Text('文章ID无效，无法显示完整信息', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      );
+    }
+    
+    final currentStatus = status ?? LearningStatus.initial(article.id!);
     final reviewStatusText = Ebbinghaus.getReviewStatusText(currentStatus);
     final learningStateText = Ebbinghaus.getLearningStateText(currentStatus.state);
     final masteryLevelText = Ebbinghaus.getMasteryLevelText(currentStatus.masteryLevel);

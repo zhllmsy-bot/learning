@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/article_controller.dart';
+import 'article_list_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -34,14 +35,15 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16.0),
-                    
+
                     // 统计数据网格
                     GridView.count(
                       crossAxisCount: 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 16.0,
+                      mainAxisSpacing: 12.0,
                       crossAxisSpacing: 16.0,
+                      padding: const EdgeInsets.all(4.0),
                       children: [
                         _buildStatCard(
                           context,
@@ -89,45 +91,25 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _buildSettingItem(
-                    context,
-                    '关于应用',
-                    Icons.info,
-                    () {
-                      // 跳转到关于页面
-                      _showAboutDialog(context);
-                    },
-                  ),
+                  _buildSettingItem(context, '关于应用', Icons.info, () {
+                    // 跳转到关于页面
+                    _showAboutDialog(context);
+                  }),
                   _buildDivider(),
-                  _buildSettingItem(
-                    context,
-                    '清除缓存',
-                    Icons.delete,
-                    () {
-                      // 清除缓存
-                      _showClearCacheDialog(context);
-                    },
-                  ),
+                  _buildSettingItem(context, '清除缓存', Icons.delete, () {
+                    // 清除缓存
+                    _showClearCacheDialog(context);
+                  }),
                   _buildDivider(),
-                  _buildSettingItem(
-                    context,
-                    '帮助与反馈',
-                    Icons.help,
-                    () {
-                      // 跳转到帮助页面
-                      _showHelpDialog(context);
-                    },
-                  ),
+                  _buildSettingItem(context, '帮助与反馈', Icons.help, () {
+                    // 跳转到帮助页面
+                    _showHelpDialog(context);
+                  }),
                   _buildDivider(),
-                  _buildSettingItem(
-                    context,
-                    '退出登录',
-                    Icons.logout,
-                    () {
-                      // 退出登录
-                      _showLogoutDialog(context);
-                    },
-                  ),
+                  _buildSettingItem(context, '退出登录', Icons.logout, () {
+                    // 退出登录
+                    _showLogoutDialog(context);
+                  }),
                 ],
               ),
             ),
@@ -145,39 +127,41 @@ class ProfileScreen extends StatelessWidget {
     IconData icon,
     Color color,
   ) {
-    return Card(
-      elevation: 2.0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 32.0,
-              color: color,
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14.0,
-                color: Colors.grey,
+    return GestureDetector(
+      onTap: () {
+        if (title == '总文章数') {
+          // 跳转到文章列表页面
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const ArticleListScreen()),
+          );
+        }
+      },
+      child: Card(
+        elevation: 2.0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 32.0, color: color),
+              const SizedBox(height: 8.0),
+              Text(
+                title,
+                style: const TextStyle(fontSize: 14.0, color: Colors.grey),
               ),
-            ),
-            const SizedBox(height: 4.0),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24.0,
-                fontWeight: FontWeight.bold,
-                color: color,
+              const SizedBox(height: 4.0),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 24.0,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -257,11 +241,11 @@ class ProfileScreen extends StatelessWidget {
                 // 清除缓存逻辑
                 // await articleController.clearCache();
                 Navigator.pop(context);
-                
+
                 // 显示清除成功提示
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('缓存已清除')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('缓存已清除')));
               },
               child: const Text('确定'),
             ),

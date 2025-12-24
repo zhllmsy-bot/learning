@@ -1,5 +1,5 @@
 class LearningStatus {
-  final int id;
+  final int? id;
   final int articleId;
   final LearningState state;
   final bool isMemorized;
@@ -9,7 +9,7 @@ class LearningStatus {
   final double masteryLevel;
 
   LearningStatus({
-    required this.id,
+    this.id,
     required this.articleId,
     required this.state,
     required this.isMemorized,
@@ -22,14 +22,20 @@ class LearningStatus {
   // 从Map转换为LearningStatus对象
   factory LearningStatus.fromMap(Map<String, dynamic> map) {
     return LearningStatus(
-      id: map['id'],
+      id: map['id'] as int?,
       articleId: map['article_id'],
       state: LearningState.values[map['state']],
       isMemorized: map['is_memorized'] == 1,
       reviewCount: map['review_count'],
-      lastStudyTime: DateTime.fromMillisecondsSinceEpoch(map['last_study_time']),
-      nextReviewTime: DateTime.fromMillisecondsSinceEpoch(map['next_review_time']),
-      masteryLevel: map['mastery_level'] is int ? (map['mastery_level'] as int).toDouble() : map['mastery_level'],
+      lastStudyTime: DateTime.fromMillisecondsSinceEpoch(
+        map['last_study_time'],
+      ),
+      nextReviewTime: DateTime.fromMillisecondsSinceEpoch(
+        map['next_review_time'],
+      ),
+      masteryLevel: map['mastery_level'] is int
+          ? (map['mastery_level'] as int).toDouble()
+          : map['mastery_level'],
     );
   }
 
@@ -51,7 +57,6 @@ class LearningStatus {
   factory LearningStatus.initial(int articleId) {
     final now = DateTime.now();
     return LearningStatus(
-      id: 0, // 数据库会自动生成
       articleId: articleId,
       state: LearningState.notStarted,
       isMemorized: false,
@@ -65,7 +70,7 @@ class LearningStatus {
 
 // 学习状态枚举
 enum LearningState {
-  notStarted,  // 未学习
-  inProgress,  // 学习中
-  completed,   // 已学习
+  notStarted, // 未学习
+  inProgress, // 学习中
+  completed, // 已学习
 }

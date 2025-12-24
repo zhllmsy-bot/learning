@@ -68,7 +68,16 @@ class DatabaseHelper {
   // 插入文章
   Future<int> insertArticle(Article article) async {
     final db = await database;
-    return await db.insert('articles', article.toMap());
+    try {
+      // 移除id字段，让SQLite自动生成唯一ID
+      final articleMap = article.toMap();
+      articleMap.remove('id'); // 移除id字段，使用自动生成的ID
+
+      final id = await db.insert('articles', articleMap);
+      return id;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   // 批量插入文章
@@ -76,7 +85,10 @@ class DatabaseHelper {
     final db = await database;
     final batch = db.batch();
     for (final article in articles) {
-      batch.insert('articles', article.toMap());
+      // 移除id字段，让SQLite自动生成唯一ID
+      final articleMap = article.toMap();
+      articleMap.remove('id'); // 移除id字段，使用自动生成的ID
+      batch.insert('articles', articleMap);
     }
     await batch.commit(noResult: true);
   }
@@ -133,7 +145,9 @@ class DatabaseHelper {
       whereArgs.add(type.index);
     }
 
-    final whereClause = whereClauses.isNotEmpty ? whereClauses.join(' AND ') : null;
+    final whereClause = whereClauses.isNotEmpty
+        ? whereClauses.join(' AND ')
+        : null;
 
     final List<Map<String, dynamic>> maps = await db.query(
       'articles',
@@ -158,11 +172,7 @@ class DatabaseHelper {
   // 删除文章
   Future<int> deleteArticle(int id) async {
     final db = await database;
-    return await db.delete(
-      'articles',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('articles', where: 'id = ?', whereArgs: [id]);
   }
 
   // ========== LearningStatus 相关操作 ==========
@@ -170,7 +180,10 @@ class DatabaseHelper {
   // 插入学习状态
   Future<int> insertLearningStatus(LearningStatus status) async {
     final db = await database;
-    return await db.insert('learning_status', status.toMap());
+    // 移除id字段，让SQLite自动生成唯一ID
+    final statusMap = status.toMap();
+    statusMap.remove('id'); // 移除id字段，使用自动生成的ID
+    return await db.insert('learning_status', statusMap);
   }
 
   // 根据文章ID获取学习状态
@@ -207,10 +220,15 @@ class DatabaseHelper {
 
   // 更新学习状态
   Future<int> updateLearningStatus(LearningStatus status) async {
+    if (status.id == null) {
+      throw Exception('学习状态ID不能为空');
+    }
     final db = await database;
+    final statusMap = status.toMap();
+    statusMap.remove('id'); // 移除id字段，避免更新主键
     return await db.update(
       'learning_status',
-      status.toMap(),
+      statusMap,
       where: 'id = ?',
       whereArgs: [status.id],
     );
@@ -219,9 +237,11 @@ class DatabaseHelper {
   // 根据文章ID更新学习状态
   Future<int> updateLearningStatusByArticleId(LearningStatus status) async {
     final db = await database;
+    final statusMap = status.toMap();
+    statusMap.remove('id'); // 移除id字段，避免更新主键
     return await db.update(
       'learning_status',
-      status.toMap(),
+      statusMap,
       where: 'article_id = ?',
       whereArgs: [status.articleId],
     );
@@ -230,11 +250,7 @@ class DatabaseHelper {
   // 删除学习状态
   Future<int> deleteLearningStatus(int id) async {
     final db = await database;
-    return await db.delete(
-      'learning_status',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('learning_status', where: 'id = ?', whereArgs: [id]);
   }
 
   // 根据文章ID删除学习状态
@@ -260,36 +276,47 @@ class DatabaseHelper {
   }
 
   // 获取待复习的文章
-  Future<List<Map<String, dynamic>>> getPendingReviewArticles(DateTime now) async {
+  Future<List<Map<String, dynamic>>> getPendingReviewArticles(
+    DateTime now,
+  ) async {
     final db = await database;
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT a.*, ls.*
       FROM articles a
       JOIN learning_status ls ON a.id = ls.article_id
       WHERE ls.next_review_time <= ?
       ORDER BY ls.next_review_time ASC
-    ''', [now.millisecondsSinceEpoch]);
+    ''',
+      [now.millisecondsSinceEpoch],
+    );
   }
 
   // 获取已学习的文章
   Future<List<Map<String, dynamic>>> getCompletedArticles() async {
     final db = await database;
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT a.*, ls.*
       FROM articles a
       JOIN learning_status ls ON a.id = ls.article_id
       WHERE ls.state = ?
-    ''', [LearningState.completed.index]);
+    ''',
+      [LearningState.completed.index],
+    );
   }
 
   // 获取未学习的文章
   Future<List<Map<String, dynamic>>> getNotStartedArticles() async {
     final db = await database;
-    return await db.rawQuery('''
+    return await db.rawQuery(
+      '''
       SELECT a.*, ls.*
       FROM articles a
       LEFT JOIN learning_status ls ON a.id = ls.article_id
       WHERE ls.state IS NULL OR ls.state = ?
-    ''', [LearningState.notStarted.index]);
+    ''',
+      [LearningState.notStarted.index],
+    );
   }
 }

@@ -3,6 +3,7 @@ import 'home_screen.dart';
 import 'category_screen.dart';
 import 'review_screen.dart';
 import 'profile_screen.dart';
+import 'search_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -18,25 +19,18 @@ class _MainScreenState extends State<MainScreen> {
   final List<Widget> _screens = [
     const HomeScreen(),
     const CategoryScreen(),
+    const SearchScreen(),
     const ReviewScreen(),
     const ProfileScreen(),
   ];
 
   // 底部导航栏标题
-  final List<String> _titles = [
-    '首页',
-    '分类',
-    '待复习',
-    '我的',
-  ];
+  final List<String> _titles = ['首页', '分类', '搜索', '待复习', '我的'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_currentIndex]),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(_titles[_currentIndex]), centerTitle: true),
       body: _screens[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
@@ -46,22 +40,11 @@ class _MainScreenState extends State<MainScreen> {
           });
         },
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: '首页',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.category),
-            label: '分类',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bookmark),
-            label: '待复习',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: '我的',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: '首页'),
+          BottomNavigationBarItem(icon: Icon(Icons.category), label: '分类'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: '搜索'),
+          BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: '待复习'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: '我的'),
         ],
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Colors.deepPurple,

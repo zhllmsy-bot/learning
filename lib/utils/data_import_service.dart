@@ -9,12 +9,14 @@ class DataImportService {
   // 从本地JSON文件导入数据
   static Future<void> importFromJsonFile() async {
     final dbHelper = DatabaseHelper.instance;
-    
+
     try {
       // 读取示例数据文件
-      final jsonString = await rootBundle.loadString('assets/sample_articles.json');
+      final jsonString = await rootBundle.loadString(
+        'assets/sample_articles.json',
+      );
       final jsonData = json.decode(jsonString);
-      
+
       if (jsonData is List) {
         for (final item in jsonData) {
           // 转换为Article对象
@@ -28,12 +30,12 @@ class DataImportService {
             ageGroup: _parseAgeGroup(item['age_group']),
             createdAt: DateTime.now(),
           );
-          
+
           // 插入文章到数据库
-          await dbHelper.insertArticle(article);
-          
+          final insertedId = await dbHelper.insertArticle(article);
+
           // 初始化学习状态
-          final initialStatus = LearningStatus.initial(article.id);
+          final initialStatus = LearningStatus.initial(insertedId);
           await dbHelper.insertLearningStatus(initialStatus);
         }
       }
@@ -77,13 +79,13 @@ class DataImportService {
   // 生成示例数据
   static Future<void> generateSampleData() async {
     final dbHelper = DatabaseHelper.instance;
-    
+
     // 检查是否已有数据
     final existingArticles = await dbHelper.getAllArticles();
     if (existingArticles.isNotEmpty) {
       return; // 已有数据，不再生成
     }
-    
+
     // 创建示例文章
     final sampleArticles = [
       Article(
@@ -109,7 +111,8 @@ class DataImportService {
       Article(
         id: 3,
         title: '匆匆',
-        content: '燕子去了，有再来的时候；杨柳枯了，有再青的时候；桃花谢了，有再开的时候。但是，聪明的，你告诉我，我们的日子为什么一去不复返呢？',
+        content:
+            '燕子去了，有再来的时候；杨柳枯了，有再青的时候；桃花谢了，有再开的时候。但是，聪明的，你告诉我，我们的日子为什么一去不复返呢？',
         author: '朱自清',
         type: ArticleType.prose,
         difficulty: 3,
@@ -129,7 +132,8 @@ class DataImportService {
       Article(
         id: 5,
         title: '从百草园到三味书屋',
-        content: '我家的后面有一个很大的园，相传叫作百草园。现在是早已并屋子一起卖给朱文公的子孙了，连那最末次的相见也已经隔了七八年，其中似乎确凿只有一些野草；但那时却是我的乐园。',
+        content:
+            '我家的后面有一个很大的园，相传叫作百草园。现在是早已并屋子一起卖给朱文公的子孙了，连那最末次的相见也已经隔了七八年，其中似乎确凿只有一些野草；但那时却是我的乐园。',
         author: '鲁迅',
         type: ArticleType.prose,
         difficulty: 4,
@@ -137,13 +141,13 @@ class DataImportService {
         createdAt: DateTime.now(),
       ),
     ];
-    
+
     // 插入示例文章
     for (final article in sampleArticles) {
-      await dbHelper.insertArticle(article);
-      
+      final insertedId = await dbHelper.insertArticle(article);
+
       // 初始化学习状态
-      final initialStatus = LearningStatus.initial(article.id);
+      final initialStatus = LearningStatus.initial(insertedId);
       await dbHelper.insertLearningStatus(initialStatus);
     }
   }
