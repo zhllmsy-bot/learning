@@ -2,14 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'screens/main_screen.dart';
 import 'utils/data_import_service.dart';
+import 'services/analytics_service.dart';
 
 void main() async {
-  // 初始化Flutter绑定
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // 生成示例数据
-  await DataImportService.generateSampleData();
-  
+
+  try {
+    debugPrint('开始初始化应用...');
+
+    // 初始化埋点服务
+    await AnalyticsService().initialize(isDebug: true);
+    debugPrint('埋点服务初始化完成');
+
+    // 生成示例数据
+    await DataImportService.generateSampleData();
+    debugPrint('示例数据生成完成');
+
+    debugPrint('应用初始化完成，准备启动...');
+  } catch (e, stack) {
+    debugPrint('应用初始化失败: $e');
+    debugPrint('堆栈信息: $stack');
+    // 即使初始化失败，也要启动应用，避免白屏
+  }
+
   runApp(const MyApp());
 }
 

@@ -32,16 +32,19 @@ class _PoemDetailDialogState extends State<PoemDetailDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  widget.poem.title,
-                  style: const TextStyle(
-                    fontSize: 24.0,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    widget.poem.title,
+                    style: const TextStyle(fontSize: 24.0),
                   ),
                 ),
-                Text(
-                  widget.poem.author,
-                  style: TextStyle(fontSize: 18.0, color: Colors.grey[600]),
+                Flexible(
+                  child: Text(
+                    widget.poem.author,
+                    style: TextStyle(fontSize: 18.0, color: Colors.grey[600]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -51,6 +54,8 @@ class _PoemDetailDialogState extends State<PoemDetailDialog> {
             Text(
               widget.poem.content,
               style: const TextStyle(fontSize: 18.0, height: 2.0),
+              maxLines: 10,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 16.0),
 
@@ -58,13 +63,21 @@ class _PoemDetailDialogState extends State<PoemDetailDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '难度: ${widget.poem.difficulty}级',
-                  style: TextStyle(fontSize: 16.0, color: Colors.grey[600]),
+                Flexible(
+                  child: Text(
+                    '难度: ${widget.poem.difficulty}级',
+                    style: TextStyle(fontSize: 16.0, color: Colors.grey[600]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                Text(
-                  _getAgeGroupText(widget.poem.ageGroup),
-                  style: TextStyle(fontSize: 16.0, color: Colors.grey[600]),
+                Flexible(
+                  child: Text(
+                    _getAgeGroupText(widget.poem.ageGroup),
+                    style: TextStyle(fontSize: 16.0, color: Colors.grey[600]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

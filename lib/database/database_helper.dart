@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import '../models/article.dart';
@@ -16,51 +17,78 @@ class DatabaseHelper {
   // 获取数据库实例
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDatabase();
-    return _database!;
+    try {
+      _database = await _initDatabase();
+      debugPrint('数据库初始化成功');
+      return _database!;
+    } catch (e, stack) {
+      debugPrint('数据库初始化失败: $e');
+      debugPrint('堆栈信息: $stack');
+      rethrow;
+    }
   }
 
   // 初始化数据库
   Future<Database> _initDatabase() async {
-    final documentsDirectory = await getDatabasesPath();
-    final path = join(documentsDirectory, _databaseName);
-    return await openDatabase(
-      path,
-      version: _databaseVersion,
-      onCreate: _onCreate,
-    );
+    try {
+      final documentsDirectory = await getDatabasesPath();
+      final path = join(documentsDirectory, _databaseName);
+      debugPrint('数据库路径: $path');
+
+      return await openDatabase(
+        path,
+        version: _databaseVersion,
+        onCreate: _onCreate,
+      );
+    } catch (e, stack) {
+      debugPrint('打开数据库失败: $e');
+      debugPrint('堆栈信息: $stack');
+      rethrow;
+    }
   }
 
   // 创建数据库表
   Future<void> _onCreate(Database db, int version) async {
-    // 创建articles表
-    await db.execute('''
-      CREATE TABLE articles (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        content TEXT NOT NULL,
-        author TEXT NOT NULL,
-        type INTEGER NOT NULL,
-        difficulty INTEGER NOT NULL,
-        age_group INTEGER NOT NULL,
-        created_at INTEGER NOT NULL
-      )
-    ''');
+    try {
+      debugPrint('开始创建数据库表...');
 
-    // 创建learning_status表
-    await db.execute('''
-      CREATE TABLE learning_status (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        article_id INTEGER NOT NULL,
-        state INTEGER NOT NULL,
-        is_memorized INTEGER NOT NULL,
-        review_count INTEGER NOT NULL,
-        last_study_time INTEGER NOT NULL,
-        next_review_time INTEGER NOT NULL,
-        mastery_level REAL NOT NULL,
-        FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE
-      )
-    ''');
+      // 创建articles表
+      await db.execute('''
+        CREATE TABLE articles (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          content TEXT NOT NULL,
+          author TEXT NOT NULL,
+          type INTEGER NOT NULL,
+          difficulty INTEGER NOT NULL,
+          age_group INTEGER NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      debugPrint('articles表创建成功');
+
+      // 创建learning_status表
+      await db.execute('''
+        CREATE TABLE learning_status (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          article_id INTEGER NOT NULL,
+          state INTEGER NOT NULL,
+          is_memorized INTEGER NOT NULL,
+          review_count INTEGER NOT NULL,
+          last_study_time INTEGER NOT NULL,
+          next_review_time INTEGER NOT NULL,
+          mastery_level REAL NOT NULL,
+          FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE
+        )
+      ''');
+      debugPrint('learning_status表创建成功');
+
+      debugPrint('数据库表创建完成');
+    } catch (e, stack) {
+      debugPrint('创建数据库表失败: $e');
+      debugPrint('堆栈信息: $stack');
+      rethrow;
+    }
   }
 
   // ========== Article 相关操作 ==========
@@ -318,5 +346,17 @@ class DatabaseHelper {
     ''',
       [LearningState.notStarted.index],
     );
+  }
+
+  // 清除所有学习记录
+  Future<void> clearAllRecords() async {
+    final db = await database;
+    await db.delete('learning_status');
+  }
+
+  // 清除所有文章
+  Future<void> clearAllArticles() async {
+    final db = await database;
+    await db.delete('articles');
   }
 }

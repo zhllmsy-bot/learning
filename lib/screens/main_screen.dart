@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:learn/common/enum/analytics_enum.dart';
+import 'package:learn/services/analytics_service.dart';
 import 'home_screen.dart';
 import 'category_screen.dart';
 import 'review_screen.dart';
@@ -38,6 +40,11 @@ class _MainScreenState extends State<MainScreen> {
           setState(() {
             _currentIndex = index;
           });
+          // 上报点击底部导航栏次数埋点
+          AnalyticsService().logEvent(
+            event: AnalyticsEvent.clickBottomNavCount,
+            parameters: {AnalyticsParam.navIndex: index},
+          );
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: '首页'),

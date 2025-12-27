@@ -33,6 +33,20 @@ class Article {
     );
   }
 
+  // 从JSON转换为Article对象
+  factory Article.fromJson(Map<String, dynamic> json) {
+    return Article(
+      id: json['id'],
+      title: json['title'],
+      content: json['content'],
+      author: json['author'],
+      type: ArticleType.values[json['type']],
+      difficulty: json['difficulty'],
+      ageGroup: AgeGroup.values[json['age_group']],
+      createdAt: DateTime.parse(json['created_at']),
+    );
+  }
+
   // 从Article对象转换为Map
   Map<String, dynamic> toMap() {
     return {
@@ -44,6 +58,20 @@ class Article {
       'difficulty': difficulty,
       'age_group': ageGroup.index,
       'created_at': createdAt.millisecondsSinceEpoch,
+    };
+  }
+
+  // 从Article对象转换为JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'content': content,
+      'author': author,
+      'type': type.index,
+      'difficulty': difficulty,
+      'age_group': ageGroup.index,
+      'created_at': createdAt.toIso8601String(),
     };
   }
 }

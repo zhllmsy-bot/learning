@@ -49,6 +49,11 @@ dependencies:
   # HTTP请求
   http: ^1.2.1
 
+  # 本地存储
+  shared_preferences: ^2.2.2
+
+  umeng_common_sdk: ^1.2.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

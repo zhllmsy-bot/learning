@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/article_controller.dart';
 import 'article_list_screen.dart';
+import '../services/analytics_service.dart';
+import '../common/enum/analytics_enum.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -100,6 +102,16 @@ class ProfileScreen extends StatelessWidget {
                     // 清除缓存
                     _showClearCacheDialog(context);
                   }),
+                  _buildDivider(),
+                  _buildSettingItem(
+                    context,
+                    '清除全部记录',
+                    Icons.delete_forever,
+                    () {
+                      // 清除所有学习记录
+                      _showClearAllRecordsDialog(context);
+                    },
+                  ),
                   _buildDivider(),
                   _buildSettingItem(context, '帮助与反馈', Icons.help, () {
                     // 跳转到帮助页面
@@ -307,6 +319,50 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () {
                 // 退出登录逻辑
                 Navigator.pop(context);
+              },
+              child: const Text('确定'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // 显示清除所有记录对话框
+  void _showClearAllRecordsDialog(BuildContext context) {
+    final articleController = Get.find<ArticleController>();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('清除全部数据'),
+          content: const Text('确定要清除所有学习记录和古诗吗？此操作不可恢复！'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () async {
+                await articleController.clearAllRecords();
+                await articleController.clearAllArticles();
+
+                // 上报清除数据埋点
+                await AnalyticsService().logEvent(
+                  event: AnalyticsEvent.profileClearData,
+                );
+
+                Navigator.pop(context);
+                // 显示清除成功提示
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('所有数据已清除'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
               },
               child: const Text('确定'),
             ),

@@ -203,4 +203,21 @@ class ArticleController extends GetxController {
 
     return articles;
   }
+
+  // 清除所有学习记录
+  Future<void> clearAllRecords() async {
+    await dbHelper.clearAllRecords();
+    statusMap.clear();
+    updateStats();
+    await loadPendingReviewArticles();
+  }
+
+  // 清除所有文章
+  Future<void> clearAllArticles() async {
+    await dbHelper.clearAllArticles();
+    articles.clear();
+    totalArticles.value = 0;
+    completedArticles.value = 0;
+    averageMasteryLevel.value = 0.0;
+  }
 }
