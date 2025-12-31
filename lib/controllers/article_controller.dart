@@ -220,4 +220,33 @@ class ArticleController extends GetxController {
     completedArticles.value = 0;
     averageMasteryLevel.value = 0.0;
   }
+
+  // 删除指定文章
+  Future<void> deleteArticle(Article article) async {
+    if (article.id == null) return;
+
+    await dbHelper.deleteArticle(article.id!);
+    articles.remove(article);
+
+    if (statusMap.containsKey(article.id)) {
+      statusMap.remove(article.id);
+    }
+
+    updateStats();
+    await loadPendingReviewArticles();
+  }
+
+  // 重置文章的学习状态
+  Future<void> resetArticleStatus(Article article) async {
+    if (article.id == null) return;
+
+    final initialStatus = LearningStatus.initial(article.id!);
+
+    await dbHelper.updateLearningStatusByArticleId(initialStatus);
+
+    statusMap[article.id!] = initialStatus;
+
+    updateStats();
+    await loadPendingReviewArticles();
+  }
 }

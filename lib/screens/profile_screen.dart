@@ -4,6 +4,7 @@ import '../controllers/article_controller.dart';
 import 'article_list_screen.dart';
 import '../services/analytics_service.dart';
 import '../common/enum/analytics_enum.dart';
+import '../common/enum/article_list_filter_type.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -141,11 +142,21 @@ class ProfileScreen extends StatelessWidget {
   ) {
     return GestureDetector(
       onTap: () {
+        ArticleListFilterType? filterType;
         if (title == '总文章数') {
-          // 跳转到文章列表页面
+          filterType = ArticleListFilterType.all;
+        } else if (title == '已完成') {
+          filterType = ArticleListFilterType.completed;
+        } else if (title == '待复习') {
+          filterType = ArticleListFilterType.pendingReview;
+        }
+
+        if (filterType != null) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const ArticleListScreen()),
+            MaterialPageRoute(
+              builder: (context) => ArticleListScreen(filterType: filterType),
+            ),
           );
         }
       },

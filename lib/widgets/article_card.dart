@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../models/article.dart';
 import '../models/learning_status.dart';
 import '../utils/ebbinghaus.dart';
+import '../controllers/article_controller.dart';
 
 class ArticleCard extends StatelessWidget {
   final Article article;
@@ -81,18 +83,34 @@ class ArticleCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 文章标题和作者
-            Text(
-              article.title,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              '作者：${article.author}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        article.title,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8.0),
+                      Text(
+                        '作者：${article.author}',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.more_vert),
+                  onPressed: () {
+                    _showMoreMenu(context);
+                  },
+                ),
+              ],
             ),
 
             // 文章分类信息
@@ -398,6 +416,115 @@ class ArticleCard extends StatelessWidget {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+
+  // 显示更多操作菜单
+  void _showMoreMenu(BuildContext context) {
+    final articleController = Get.find<ArticleController>();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('操作'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.delete, color: Colors.red),
+                title: const Text('删除'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _showDeleteConfirmDialog(context, articleController);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.refresh, color: Colors.blue),
+                title: const Text('重置学习状态'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _showResetConfirmDialog(context, articleController);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // 显示删除确认对话框
+  void _showDeleteConfirmDialog(
+    BuildContext context,
+    ArticleController articleController,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('确认删除'),
+          content: Text('确定要删除《${article.title}》吗？'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                articleController.deleteArticle(article);
+                Get.snackbar(
+                  '删除成功',
+                  '《${article.title}》已删除',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text('删除'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // 显示重置确认对话框
+  void _showResetConfirmDialog(
+    BuildContext context,
+    ArticleController articleController,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('确认重置'),
+          content: Text('确定要重置《${article.title}》的学习状态吗？'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                articleController.resetArticleStatus(article);
+                Get.snackbar(
+                  '重置成功',
+                  '《${article.title}》的学习状态已重置',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              },
+              style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              child: const Text('重置'),
+            ),
+          ],
         );
       },
     );

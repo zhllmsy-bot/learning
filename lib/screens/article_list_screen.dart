@@ -2,10 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../widgets/article_card.dart';
 import '../controllers/article_controller.dart';
+import '../common/enum/article_list_filter_type.dart';
 
-/// 文章列表页面，支持分页加载
+/// 文章列表页面，支持分页加载和筛选
 class ArticleListScreen extends StatefulWidget {
-  const ArticleListScreen({super.key});
+  final ArticleListFilterType? filterType;
+
+  const ArticleListScreen({
+    super.key,
+    this.filterType = ArticleListFilterType.all,
+  });
 
   @override
   State<ArticleListScreen> createState() => _ArticleListScreenState();
@@ -21,6 +27,7 @@ class _ArticleListScreenState extends State<ArticleListScreen> {
   bool _isLoading = false;
   bool _hasMore = true;
   List<dynamic> _paginatedArticles = [];
+  List<dynamic> _filteredArticles = [];
 
   @override
   void initState() {
@@ -37,10 +44,27 @@ class _ArticleListScreenState extends State<ArticleListScreen> {
   }
 
   // 加载初始数据
-  void _loadInitialData() {
+  Future<void> _loadInitialData() async {
     _currentPage = 0;
     _paginatedArticles = [];
     _hasMore = true;
+
+    // 根据筛选类型加载不同的文章列表
+    switch (widget.filterType) {
+      case ArticleListFilterType.all:
+        _filteredArticles = articleController.articles;
+        break;
+      case ArticleListFilterType.completed:
+        _filteredArticles = await articleController.getCompletedArticles();
+        break;
+      case ArticleListFilterType.pendingReview:
+        _filteredArticles = await articleController.getPendingReviewArticles();
+        break;
+      case null:
+        _filteredArticles = articleController.articles;
+        break;
+    }
+
     _loadMoreArticles();
   }
 
@@ -58,12 +82,12 @@ class _ArticleListScreenState extends State<ArticleListScreen> {
       final endIndex = startIndex + _pageSize;
 
       // 确保endIndex不超过总文章数
-      final actualEndIndex = endIndex > articleController.articles.length
-          ? articleController.articles.length
+      final actualEndIndex = endIndex > _filteredArticles.length
+          ? _filteredArticles.length
           : endIndex;
 
       // 获取当前页的文章
-      final currentPageArticles = articleController.articles.sublist(
+      final currentPageArticles = _filteredArticles.sublist(
         startIndex,
         actualEndIndex,
       );
@@ -74,7 +98,7 @@ class _ArticleListScreenState extends State<ArticleListScreen> {
         _currentPage++;
 
         // 检查是否还有更多文章
-        _hasMore = actualEndIndex < articleController.articles.length;
+        _hasMore = actualEndIndex < _filteredArticles.length;
       });
     } catch (e) {
       print('加载更多文章失败: $e');
@@ -90,8 +114,25 @@ class _ArticleListScreenState extends State<ArticleListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 根据筛选类型获取标题
+    String title;
+    switch (widget.filterType) {
+      case ArticleListFilterType.all:
+        title = '所有文章';
+        break;
+      case ArticleListFilterType.completed:
+        title = '已完成';
+        break;
+      case ArticleListFilterType.pendingReview:
+        title = '待复习';
+        break;
+      case null:
+        title = '所有文章';
+        break;
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('所有文章'), centerTitle: true),
+      appBar: AppBar(title: Text(title), centerTitle: true),
       body: Obx(() {
         // 当文章列表数据变化时，重新加载初始数据
         WidgetsBinding.instance.addPostFrameCallback((_) {
