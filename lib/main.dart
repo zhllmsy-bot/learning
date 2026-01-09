@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:learn/services/im_service.dart';
 import 'screens/main_screen.dart';
 import 'utils/data_import_service.dart';
 import 'services/analytics_service.dart';
@@ -19,8 +20,16 @@ void main() async {
     debugPrint('示例数据生成完成');
 
     debugPrint('应用初始化完成，准备启动...');
+
+    // 初始化IM服务
+
+    debugPrint('IM服务开始初始化');
+    await IMService().initSDK();
+    debugPrint('IM服务初始化完成');
+
+    // 放在登录IM后
   } catch (e, stack) {
-    debugPrint('应用初始化失败: $e');
+    debugPrint('应用初始化失败 : $e');
     debugPrint('堆栈信息: $stack');
     // 即使初始化失败，也要启动应用，避免白屏
   }

@@ -53,6 +53,8 @@ dependencies:
   shared_preferences: ^2.2.2
 
   umeng_common_sdk: ^1.2.3
+  
+  tencent_cloud_chat_sdk: ^8.8.7357+4
 
 dev_dependencies:
   flutter_test:

@@ -6,6 +6,7 @@ import 'category_screen.dart';
 import 'review_screen.dart';
 import 'profile_screen.dart';
 import 'search_screen.dart';
+import 'chat_list_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -19,15 +20,16 @@ class _MainScreenState extends State<MainScreen> {
 
   // 底部导航栏项
   final List<Widget> _screens = [
-    const HomeScreen(),
+    const ChatListScreen(),
     const CategoryScreen(),
     const SearchScreen(),
+    const HomeScreen(),
     const ReviewScreen(),
     const ProfileScreen(),
   ];
 
   // 底部导航栏标题
-  final List<String> _titles = ['首页', '分类', '搜索', '待复习', '我的'];
+  final List<String> _titles = ['聊天', '分类', '搜索', '首页', '待复习', '我的'];
 
   @override
   Widget build(BuildContext context) {

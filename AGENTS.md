@@ -1,15 +1,30 @@
 # 项目基本配置
 
 ## 项目概述
-这是一个名为"learn"的Flutter项目，是一个简单的计数器应用，用于展示Flutter框架的基本结构和功能。
+这是一个基于艾宾浩斯记忆曲线的中文学习应用，帮助用户学习古诗、散文、日记、小说、传记等优秀课文。
+
+## 重要提示
+
+### 历史文档位置
+**编码模型请注意**：项目的历史文档、设计方案、规划等信息均存储在 `.trae/docs/` 目录下。在进行开发任务前，请务必：
+
+1. **读取历史文档**：查看 `.trae/docs/` 目录下的相关文档，了解项目的历史背景和设计决策
+2. **参考设计方案**：特别是 `ui_design_prompt.md` 文件，包含了详细的UI设计要求
+3. **遵循既定规范**：参考已有的实现方案和代码规范
+
+### .trae/docs/ 目录内容
+- `ui_design_prompt.md` - UI设计提示词和设计要求
+- 其他历史规划和实现文档
+
+在开始任何新功能开发或重构之前，请先阅读相关文档以确保与项目整体设计保持一致。
 
 ## 项目配置
 
 ### 基本信息
 - 项目名称：learn
-- 描述：A new Flutter project
+- 描述：基于艾宾浩斯记忆曲线的中文学习应用
 - 版本：1.0.0+1
-- 发布目标：none（私有项目）
+- 发布目标：私有项目
 
 ### 环境配置
 - Flutter SDK版本：^3.10.4
@@ -18,6 +33,10 @@
 - 核心依赖：
   - flutter: sdk: flutter
   - cupertino_icons: ^1.0.8
+  - get: ^4.6.6（状态管理）
+  - sqflite: ^2.3.0（本地数据库）
+  - path_provider: ^2.1.1（文件路径）
+  - path: ^1.8.3（路径处理）
 - 开发依赖：
   - flutter_test: sdk: flutter
   - flutter_lints: ^6.0.0
@@ -38,15 +57,37 @@ learn/
 ├── windows/          # Windows平台代码
 ├── web/              # Web平台代码
 ├── lib/              # Dart源代码
+│   ├── common/       # 公共枚举和工具
+│   │   ├── enum/     # 枚举定义
+│   │   └── utils/    # 工具类
+│   ├── controllers/  # 控制器（GetX）
+│   ├── database/     # 数据库相关
+│   ├── models/       # 数据模型
+│   ├── screens/      # 页面组件
+│   │   ├── home_screen.dart
+│   │   ├── category_screen.dart
+│   │   ├── search_screen.dart
+│   │   ├── review_screen.dart
+│   │   ├── profile_screen.dart
+│   │   └── main_screen.dart
+│   ├── services/     # 服务层
+│   ├── utils/        # 工具函数
+│   ├── widgets/      # 可复用组件
 │   └── main.dart     # 应用入口文件
 ├── test/             # 测试代码
 │   └── widget_test.dart
+├── assets/           # 资源文件
+│   └── sample_articles.json
+├── .trae/            # 项目文档和配置
+│   ├── docs/         # 设计文档和历史记录
+│   └── documents/    # 其他文档
 ├── .dart_tool/       # Dart工具配置
 ├── .idea/            # IDE配置
 ├── build/            # 构建输出目录
 ├── pubspec.yaml      # 项目配置文件
 ├── pubspec.lock      # 依赖锁定文件
 ├── analysis_options.yaml # 代码分析配置
+├── AGENTS.md         # AI助手配置文件
 └── README.md         # 项目说明文档
 ```
 

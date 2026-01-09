@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  tencent_cloud_chat_sdk
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
