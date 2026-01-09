@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:learn/services/im_service.dart';
 import 'screens/main_screen.dart';
+import 'screens/tools_list_screen.dart';
+import 'screens/bluetooth_remote_screen.dart';
 import 'utils/data_import_service.dart';
 import 'services/analytics_service.dart';
 
@@ -51,6 +53,12 @@ class MyApp extends StatelessWidget {
       ),
       home: const MainScreen(),
       debugShowCheckedModeBanner: false,
+      getPages: [
+        GetPage(name: '/tools', page: () => const ToolsListScreen()),
+        GetPage(
+            name: '/bluetooth-remote',
+            page: () => const BluetoothRemoteScreen()),
+      ],
     );
   }
 }

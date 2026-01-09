@@ -20,16 +20,15 @@ class _MainScreenState extends State<MainScreen> {
 
   // 底部导航栏项
   final List<Widget> _screens = [
-    const ChatListScreen(),
+    const HomeScreen(),
     const CategoryScreen(),
     const SearchScreen(),
-    const HomeScreen(),
     const ReviewScreen(),
     const ProfileScreen(),
   ];
 
   // 底部导航栏标题
-  final List<String> _titles = ['聊天', '分类', '搜索', '首页', '待复习', '我的'];
+  final List<String> _titles = ['首页', '分类', '搜索', '待复习', '我的'];
 
   @override
   Widget build(BuildContext context) {

@@ -55,6 +55,10 @@ dependencies:
   umeng_common_sdk: ^1.2.3
   
   tencent_cloud_chat_sdk: ^8.8.7357+4
+  
+  # 网络相关
+  network_info_plus: ^5.0.3
+  connectivity_plus: ^5.0.2
 
 dev_dependencies:
   flutter_test:
